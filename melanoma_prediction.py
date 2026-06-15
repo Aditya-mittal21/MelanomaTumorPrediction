@@ -25,6 +25,7 @@ from sklearn.linear_model import Ridge
 from sklearn.model_selection import cross_val_score, KFold
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.preprocessing import StandardScaler
+import joblib
 
 try:
     from xgboost import XGBRegressor
@@ -253,7 +254,7 @@ def build_stacking_model():
         n_estimators=367,
         min_samples_split=2,
         max_features=0.999,
-        n_jobs=-1,
+        n_jobs=1,
         random_state=42,
     )
     base_estimators.append(("extra_trees", etc))
@@ -263,7 +264,7 @@ def build_stacking_model():
         n_estimators=310,
         min_samples_split=2,
         max_features=0.184,
-        n_jobs=-1,
+        n_jobs=1,
         random_state=42,
     )
     base_estimators.append(("random_forest", rfc))
@@ -314,7 +315,7 @@ def build_stacking_model():
         estimators=base_estimators,
         final_estimator=Ridge(alpha=1.0),
         cv=5,
-        n_jobs=-1,
+        n_jobs=1,
     )
 
     return stacking_model, base_estimators
@@ -346,9 +347,9 @@ def evaluate_model(model, X, y, model_name="Model"):
         "r2_mean": np.mean(r2_scores),
     }
 
-    print(f"\n{'─' * 50}")
+    print(f"\n{'-' * 50}")
     print(f"  {model_name}")
-    print(f"{'─' * 50}")
+    print(f"{'-' * 50}")
     print(f"  RMSE:  {results['rmse_mean']:.4f} ± {results['rmse_std']:.4f}")
     print(f"  MAE:   {results['mae_mean']:.4f}")
     print(f"  R²:    {results['r2_mean']:.4f}")
@@ -413,7 +414,8 @@ def plot_feature_importance(model, feature_names, output_dir="outputs"):
 # 5. MAIN PIPELINE
 # ============================================================
 
-def main():
+def main(output_dir="outputs"):
+    os.makedirs(output_dir, exist_ok=True)
     print("=" * 60)
     print("  MELANOMA TUMOR SIZE PREDICTION PIPELINE")
     print("  Author: Aditya Mittal | IIT Mandi")
@@ -485,9 +487,13 @@ def main():
     results_df = results_df.sort_values("rmse_mean")
     print(results_df.to_string(index=False))
 
-    print(f"\n✅ Pipeline complete! Check the 'outputs/' directory for visualizations.")
+    # Save the final model for the API
+    joblib.dump(stacking_model, f"{output_dir}/melanoma_model.pkl")
+    print(f"\n[SAVED] {output_dir}/melanoma_model.pkl for API deployment")
+
+    print(f"\n[DONE] Pipeline complete! Check the 'outputs/' directory for visualizations.")
     return stacking_model, results_df
 
 
 if __name__ == "__main__":
-    model, results = main()
+    model, results = main(output_dir="outputs")

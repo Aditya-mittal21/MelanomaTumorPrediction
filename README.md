@@ -54,9 +54,14 @@ Four ensemble regressors with Bayesian-optimized hyperparameters:
 - **Meta-learner:** Ridge Regression
 - **Cross-validation:** 5-Fold CV for both base models and stacking
 
+## 5. REST API Deployment
+The trained Stacking Ensemble is deployed using **FastAPI**. The backend exposes a `/predict` endpoint that takes raw JSON clinical data, performs the identical feature engineering pipeline, and returns the real-time tumor size prediction. Data validation is handled via **Pydantic**.
+
 ## Tech Stack
 
 - **Python 3.10+**
+- **FastAPI / Uvicorn** — REST API framework and ASGI server
+- **Pydantic** — Data validation
 - **scikit-learn** — Model training, stacking, evaluation
 - **XGBoost** — Gradient boosting regressor
 - **LightGBM** — Light gradient boosting regressor
@@ -68,9 +73,11 @@ Four ensemble regressors with Bayesian-optimized hyperparameters:
 ```
 MelanomaTumorPrediction/
 ├── melanoma_prediction.py    # Full ML pipeline
+├── server.py                 # FastAPI REST API Backend
 ├── requirements.txt          # Dependencies
 ├── README.md                 # Documentation
-└── outputs/                  # Generated visualizations
+└── outputs/                  # Generated visualizations and saved model
+    ├── melanoma_model.pkl    # Serialized Stacking Ensemble
     ├── 01_target_distribution.png
     ├── 02_correlation_heatmap.png
     ├── 03_feature_distributions.png
@@ -85,9 +92,14 @@ MelanomaTumorPrediction/
 # Install dependencies
 pip install -r requirements.txt
 
-# Run the full pipeline
+# Run the full ML pipeline to train the model and generate visualizations
 python melanoma_prediction.py
+
+# Start the FastAPI Backend Server
+uvicorn server:app --reload
 ```
+
+Once the server is running, visit `http://localhost:8000/docs` to interact with the auto-generated Swagger UI and test the `/predict` endpoint.
 
 ## Results
 
