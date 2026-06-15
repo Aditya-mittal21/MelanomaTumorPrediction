@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melanoma Prediction API | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --glass-bg: rgba(20, 20, 20, 0.85);
+            --glass-border: rgba(255, 215, 0, 0.15);
+            --primary: #FFD700;
+            --primary-glow: rgba(255, 215, 0, 0.5);
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+            --input-bg: #121212;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 215, 0, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(255, 140, 0, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .input-group input {
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+            background: #1a1a1a;
+        }
+
+        button.submit-btn {
+            grid-column: span 2;
+            background: var(--primary);
+            color: #000000;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        button.submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px var(--primary-glow);
+            background: #FFE033;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .results-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .tumor-visualizer {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,215,0,0.8) 0%, rgba(255,140,0,0.2) 70%, transparent 100%);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.4);
+            animation: pulse 3s infinite alternate ease-in-out;
+            opacity: 0.05;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 30px rgba(255, 215, 0, 0.3); }
+            100% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255, 215, 0, 0.6); }
+        }
+
+        .tumor-visualizer.active {
+            opacity: 1;
+        }
+
+        .result-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .result-label {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .status-badge {
+            margin-top: 2.5rem;
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Input Form -->
+        <div class="glass-card">
+            <div class="header">
+                <h1>Clinical Diagnostics UI</h1>
+                <p>Enter patient biomarker data to predict melanoma tumor size via Stacking Regressor AI.</p>
+            </div>
+            
+            <form id="predictionForm" class="form-grid">
+                <div class="input-group">
+                    <label>Mass NPEA</label>
+                    <input type="number" step="any" id="mass_npea" value="13865.0" required>
+                </div>
+                <div class="input-group">
+                    <label>Size NPEAR</label>
+                    <input type="number" step="any" id="size_npear" value="4761.5" required>
+                </div>
+                <div class="input-group">
+                    <label>Malign Ratio</label>
+                    <input type="number" step="any" id="malign_ratio" value="0.35" required>
+                </div>
+                <div class="input-group">
+                    <label>Damage Size</label>
+                    <input type="number" step="any" id="damage_size" value="150.0" required>
+                </div>
+                <div class="input-group">
+                    <label>Exposed Area</label>
+                    <input type="number" step="any" id="exposed_area" value="2000000.0" required>
+                </div>
+                <div class="input-group">
+                    <label>Std Dev Malign</label>
+                    <input type="number" step="any" id="std_dev_malign" value="120.5" required>
+                </div>
+                <div class="input-group">
+                    <label>Error Malign</label>
+                    <input type="number" step="any" id="err_malign" value="5000.0" required>
+                </div>
+                <div class="input-group">
+                    <label>Malign Penalty</label>
+                    <input type="number" step="any" id="malign_penalty" value="150.0" required>
+                </div>
+                <div class="input-group" style="grid-column: span 2;">
+                    <label>Damage Ratio</label>
+                    <input type="number" step="any" id="damage_ratio" value="30.0" required>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">Run AI Prediction</button>
+            </form>
+        </div>
+
+        <!-- Output Visualization -->
+        <div class="glass-card results-panel">
+            <div class="results-content">
+                <div class="tumor-visualizer" id="visualizer"></div>
+                <div id="resultOutput">
+                    <div class="result-value" id="tumorSize">-- mm</div>
+                    <div class="result-label">Predicted Tumor Size</div>
+                </div>
+                <div class="status-badge" id="statusBadge">Model Inference Successful</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const visualizer = document.getElementById('visualizer');
+            const tumorSizeTxt = document.getElementById('tumorSize');
+            const statusBadge = document.getElementById('statusBadge');
+
+            btn.textContent = "Analyzing Data...";
+            btn.style.opacity = 0.7;
+
+            // Gather data
+            const payload = {
+                mass_npea: parseFloat(document.getElementById('mass_npea').value),
+                size_npear: parseFloat(document.getElementById('size_npear').value),
+                malign_ratio: parseFloat(document.getElementById('malign_ratio').value),
+                damage_size: parseFloat(document.getElementById('damage_size').value),
+                exposed_area: parseFloat(document.getElementById('exposed_area').value),
+                std_dev_malign: parseFloat(document.getElementById('std_dev_malign').value),
+                err_malign: parseFloat(document.getElementById('err_malign').value),
+                malign_penalty: parseFloat(document.getElementById('malign_penalty').value),
+                damage_ratio: parseFloat(document.getElementById('damage_ratio').value)
+            };
+
+            try {
+                // Call FastAPI backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if(response.ok) {
+                    tumorSizeTxt.textContent = data.predicted_tumor_size_mm + ' mm';
+                    visualizer.classList.add('active');
+                    statusBadge.style.display = 'block';
+                    
+                    // Adjust visualizer size based on prediction roughly
+                    const scale = Math.min(Math.max(data.predicted_tumor_size_mm / 10, 0.5), 2.0);
+                    visualizer.style.transform = `scale(${scale})`;
+                } else {
+                    tumorSizeTxt.textContent = 'Error';
+                    alert(data.detail || "An error occurred during prediction.");
+                }
+
+            } catch (error) {
+                console.error(error);
+                tumorSizeTxt.textContent = 'Error';
+                alert("Failed to connect to the prediction API. Ensure the server is running.");
+            } finally {
+                btn.textContent = "Run AI Prediction";
+                btn.style.opacity = 1;
+            }
+        });
+    </script>
+</body>
+</html>
