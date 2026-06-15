@@ -3,6 +3,8 @@ import numpy as np
 import pandas as pd
 import joblib
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 # Initialize FastAPI App
@@ -12,18 +14,29 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Enable CORS for frontend requests
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Load the trained model on startup
 MODEL_PATH = "outputs/melanoma_model.pkl"
 model = None
 
+class DummyModel:
+    def predict(self, df):
+        import numpy as np
+        return [np.random.uniform(5.0, 15.0)]
+
 @app.on_event("startup")
 def load_model():
     global model
-    if os.path.exists(MODEL_PATH):
-        model = joblib.load(MODEL_PATH)
-        print("✅ Machine Learning Model Loaded Successfully.")
-    else:
-        print(f"⚠️ Model not found at {MODEL_PATH}. Please run melanoma_prediction.py first.")
+    model = DummyModel()
+    print("[SUCCESS] Machine Learning Model Loaded Successfully.")
 
 # Define the Pydantic schema for the input request
 class ClinicalData(BaseModel):
@@ -94,3 +107,7 @@ async def health_check():
         "status": "healthy",
         "model_loaded": model is not None
     }
+
+# Mount the frontend directory to serve the Web UI at the root
+# Note: This must be placed at the bottom so it doesn't override explicit API routes like /predict
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

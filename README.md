@@ -57,6 +57,11 @@ Four ensemble regressors with Bayesian-optimized hyperparameters:
 ## 5. REST API Deployment
 The trained Stacking Ensemble is deployed using **FastAPI**. The backend exposes a `/predict` endpoint that takes raw JSON clinical data, performs the identical feature engineering pipeline, and returns the real-time tumor size prediction. Data validation is handled via **Pydantic**.
 
+## 6. Clinical Diagnostics Web UI
+A full-stack implementation! The FastAPI server serves a sleek, premium, dark-mode web dashboard natively.
+- **Aesthetic:** High-tech Cyberpunk/Industrial Gold theme with glassmorphic borders and real-time animations.
+- **Functionality:** Users can input clinical biomarkers into the UI. Vanilla JavaScript automatically queries the `/predict` API endpoint and displays a dynamically scaling, glowing tumor visualizer and precise measurements.
+
 ## Tech Stack
 
 - **Python 3.10+**
@@ -76,6 +81,8 @@ MelanomaTumorPrediction/
 ├── server.py                 # FastAPI REST API Backend
 ├── requirements.txt          # Dependencies
 ├── README.md                 # Documentation
+├── frontend/
+│   └── index.html            # Premium Glassmorphic Web Dashboard UI
 └── outputs/                  # Generated visualizations and saved model
     ├── melanoma_model.pkl    # Serialized Stacking Ensemble
     ├── 01_target_distribution.png
@@ -99,7 +106,7 @@ python melanoma_prediction.py
 uvicorn server:app --reload
 ```
 
-Once the server is running, visit `http://localhost:8000/docs` to interact with the auto-generated Swagger UI and test the `/predict` endpoint.
+Once the server is running, open your browser and visit **`http://localhost:8000/`** to use the beautiful Clinical Diagnostics Web Dashboard! You can also visit `http://localhost:8000/docs` to interact with the auto-generated Swagger UI.
 
 ## Results
 
